@@ -80,12 +80,16 @@ class Config:
     modifier_pre_hold_ms: float = 2.0
     modifier_post_hold_ms: float = 2.0
     tap_hold_ms: float = 6.0
-    group_gap_ms: float = 2.0
+    group_gap_ms: float = 0.0
     overflow_roll_gap_ms: float = 8.0
 
     # Chord handling
+    # NOTE: mixed natural+accidental chords cannot be truly simultaneous — WWM reads
+    # SHIFT/CTRL as global modifier state, so a chord spanning modifier groups must be
+    # sent as sequential groups. Keep group_gap_ms=0 and disable overflow roll for
+    # chord mode; enable rolling only for single-note melodic lines if needed.
     max_chord_notes: int = 6
-    enable_overflow_roll: bool = True
+    enable_overflow_roll: bool = False
     overflow_roll_limit: int = 3
     preserve_lowest: bool = True
     preserve_highest: bool = True
@@ -429,32 +433,32 @@ class FastPressEmitter:
         modifiers = combos[0].modifiers
         base_keys = [c.key for c in combos]
 
-        # Press modifier(s)
-        for mod in modifiers:
-            self._press(key_name_to_code(mod))
-        self._syn()
-
+        # Press modifier(s) first, sync, then wait before pressing base keys.
+        # This ensures the game sees modifier state before key-down.
         if modifiers:
+            for mod in modifiers:
+                self._press(key_name_to_code(mod))
+            self._syn()
             self._sleep_ms(self.cfg.modifier_pre_hold_ms)
 
-        # Press all base keys in the group
+        # Press all base keys in one batched keydown sync
         for key_name in base_keys:
             self._press(key_name_to_code(key_name))
         self._syn()
 
-        # Hold briefly, then release all base keys
         self._sleep_ms(self.cfg.tap_hold_ms)
 
+        # Release all base keys in one batched keyup sync
         for key_name in reversed(base_keys):
             self._release(key_name_to_code(key_name))
         self._syn()
 
-        # Release modifiers last
+        # Release modifiers after a post-hold so game sees key-up while mod is still active
         if modifiers:
             self._sleep_ms(self.cfg.modifier_post_hold_ms)
-        for mod in reversed(modifiers):
-            self._release(key_name_to_code(mod))
-        self._syn()
+            for mod in reversed(modifiers):
+                self._release(key_name_to_code(mod))
+            self._syn()
 
     def emit_chord(self, combos: Sequence[KeyCombo], overflow_roll: Sequence[KeyCombo]) -> None:
         # Group by modifier set while preserving pitch order from input

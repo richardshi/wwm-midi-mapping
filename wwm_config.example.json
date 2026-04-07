@@ -18,11 +18,11 @@
   "modifier_pre_hold_ms": 75.0,
   "modifier_post_hold_ms": 15.0,
   "tap_hold_ms": 10.0,
-  "group_gap_ms": 2.0,
+  "group_gap_ms": 0.0,
   "overflow_roll_gap_ms": 8.0,
 
   "max_chord_notes": 6,
-  "enable_overflow_roll": true,
+  "enable_overflow_roll": false,
   "overflow_roll_limit": 3,
   "preserve_lowest": true,
   "preserve_highest": true,

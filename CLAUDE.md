@@ -63,8 +63,8 @@ MIDI keyboard → rtmidi callback → NoteEvent queue
 **Key classes:**
 
 - `Config` / `load_config` — flat dataclass; JSON keys map 1:1 to fields
-- `ChordMapper` — maps a batch of `NoteEvent`s to `KeyCombo`s. Handles octave range fitting (`choose_global_shift`), fixed-mapping accidental lookup via `CHROMATIC_DEGREES` (C#→Shift+C, D#→Ctrl+E, F#→Shift+F, G#→Shift+G, A#→Ctrl+B), conflict resolution (no two notes share a base key), and overflow-roll scheduling for dense chords beyond `max_chord_notes`
-- `FastPressEmitter` — translates `KeyCombo`s to `uinput` EV_KEY events; groups combos by modifier set and sends each group as a synchronized press+hold+release tap
+- `ChordMapper` — maps a batch of `NoteEvent`s to `KeyCombo`s. Handles octave range fitting (`choose_global_shift`), fixed-mapping accidental lookup via `CHROMATIC_DEGREES` (C#→Shift+C, D#→Ctrl+E, F#→Shift+F, G#→Shift+G, A#→Ctrl+B), and conflict resolution (no two notes share a base key)
+- `FastPressEmitter` — groups `KeyCombo`s by modifier set; each group is sent as one batched keydown `syn()` → `tap_hold_ms` → one batched keyup `syn()`. Modifier press/release surrounds the base-key batch with configurable `modifier_pre_hold_ms` / `modifier_post_hold_ms` gaps. Mixed natural+accidental chords cannot be truly simultaneous — WWM reads SHIFT/CTRL as global modifier state, so each modifier group must be a separate sequential tap.
 - `LiveMidiBridge` — wires everything together; the MIDI callback pushes onto a `deque`; a worker thread drains it after `chord_window_ms` and drives mapper + emitter
 
 **`KeyCombo`** is `(modifiers: tuple[str], key: str)` normalized to lowercase. Each note produces exactly one candidate via `CHROMATIC_DEGREES`; conflict resolution in `map_batch` handles cases where two notes in a chord would land on the same base key.

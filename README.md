@@ -120,5 +120,9 @@ The bridge uses a callback-based MIDI input design:
 2. Note-On events are pushed onto a queue with a timestamp
 3. A worker thread batches events that arrive within `chord_window_ms` into a chord
 4. `ChordMapper` maps the batch to `KeyCombo`s using `CHROMATIC_DEGREES` (fixed per-note modifier+key lookup), then resolves base-key collisions across the chord
-5. Dense chords beyond `max_chord_notes` are handled by rolling overflow notes as a fast sequence
-6. `FastPressEmitter` groups combos by modifier set and sends each group as a synchronized press/hold/release tap through `uinput`
+5. `FastPressEmitter` groups combos by modifier set; each group is sent as one batched keydown sync → hold → one batched keyup sync
+6. Groups are separated by `group_gap_ms` (default 0); overflow rolling is disabled by default
+
+### Mixed natural/accidental chords
+
+WWM reads SHIFT and CTRL as **global modifier state** — a single chord cannot have some notes natural and others sharp/flat at the same time. Notes that share the same modifier group (e.g. two shifted accidentals) are sent together in one batched sync and register as simultaneous. Notes from different modifier groups (e.g. a natural C and a C#) must be sent sequentially and will land slightly apart. For purely natural chords or purely accidental chords this is invisible; for mixed chords it is a fundamental hardware constraint of keyboard-based input.
