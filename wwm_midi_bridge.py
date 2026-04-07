@@ -76,7 +76,7 @@ class Config:
     flat_modifier: str = "ctrl"
 
     # Timing
-    chord_window_ms: float = 5.0
+    chord_window_ms: float = 30.0
     modifier_pre_hold_ms: float = 2.0
     modifier_post_hold_ms: float = 2.0
     tap_hold_ms: float = 6.0
