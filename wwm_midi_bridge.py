@@ -77,7 +77,8 @@ class Config:
 
     # Timing
     chord_window_ms: float = 5.0
-    modifier_delay_ms: float = 2.0
+    modifier_pre_hold_ms: float = 2.0
+    modifier_post_hold_ms: float = 2.0
     tap_hold_ms: float = 6.0
     group_gap_ms: float = 2.0
     overflow_roll_gap_ms: float = 8.0
@@ -434,7 +435,7 @@ class FastPressEmitter:
         self._syn()
 
         if modifiers:
-            self._sleep_ms(self.cfg.modifier_delay_ms)
+            self._sleep_ms(self.cfg.modifier_pre_hold_ms)
 
         # Press all base keys in the group
         for key_name in base_keys:
@@ -449,6 +450,8 @@ class FastPressEmitter:
         self._syn()
 
         # Release modifiers last
+        if modifiers:
+            self._sleep_ms(self.cfg.modifier_post_hold_ms)
         for mod in reversed(modifiers):
             self._release(key_name_to_code(mod))
         self._syn()

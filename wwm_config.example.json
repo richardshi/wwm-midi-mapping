@@ -15,8 +15,9 @@
   "flat_modifier": "ctrl",
 
   "chord_window_ms": 5.0,
-  "modifier_delay_ms": 2.0,
-  "tap_hold_ms": 6.0,
+  "modifier_pre_hold_ms": 75.0,
+  "modifier_post_hold_ms": 15.0,
+  "tap_hold_ms": 10.0,
   "group_gap_ms": 2.0,
   "overflow_roll_gap_ms": 8.0,
 
