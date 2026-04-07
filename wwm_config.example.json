@@ -1,0 +1,33 @@
+{
+  "midi_port_substring": "E-MU",
+  "midi_port_index": 0,
+
+  "mode": "36",
+  "base_midi_c": 48,
+
+  "base_keys_21": [
+    "z", "x", "c", "v", "b", "n", "m",
+    "a", "s", "d", "f", "g", "h", "j",
+    "q", "w", "e", "r", "t", "y", "u"
+  ],
+
+  "sharp_modifier": "shift",
+  "flat_modifier": "ctrl",
+
+  "chord_window_ms": 5.0,
+  "modifier_delay_ms": 2.0,
+  "tap_hold_ms": 6.0,
+  "group_gap_ms": 2.0,
+  "overflow_roll_gap_ms": 8.0,
+
+  "max_chord_notes": 6,
+  "enable_overflow_roll": true,
+  "overflow_roll_limit": 3,
+  "preserve_lowest": true,
+  "preserve_highest": true,
+  "prefer_existing_modifier_group": true,
+
+  "candidate_global_octave_shifts": [-24, -12, 0, 12, 24],
+
+  "debug": true
+}
